@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Личные инвестиции</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <h1 class="topbar__title">Личные инвестиции</h1>
+    <div class="topbar__actions">
+      <button type="button" class="btn btn-ghost" id="btn-export">Скачать копию</button>
+      <label class="btn btn-ghost file-label">
+        Загрузить копию
+        <input type="file" id="file-import" accept=".json,application/json" hidden>
+      </label>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Сводка по портфелю -->
+    <section class="summary" aria-label="Сводка по портфелю">
+      <article class="card">
+        <p class="card__label">Всего активов</p>
+        <p class="card__value" id="sum-total">—</p>
+      </article>
+      <article class="card">
+        <p class="card__label">Вклады</p>
+        <p class="card__value" id="sum-deposits">—</p>
+      </article>
+      <article class="card">
+        <p class="card__label">Валюта</p>
+        <p class="card__value" id="sum-lots">—</p>
+      </article>
+      <article class="card">
+        <p class="card__label">Прибыль</p>
+        <p class="card__value" id="sum-profit">—</p>
+      </article>
+    </section>
+    <p class="note" id="sum-note" hidden></p>
+
+    <!-- Вкладки -->
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button type="button" class="tab is-active" data-tab="deposits" role="tab">Вклады</button>
+      <button type="button" class="tab" data-tab="lots" role="tab">Валюта</button>
+      <button type="button" class="tab" data-tab="rates" role="tab">Курсы</button>
+    </nav>
+
+    <!-- Вклады -->
+    <section class="panel" id="panel-deposits">
+      <form class="form" id="form-deposit" novalidate>
+        <h2 class="form__title" id="dep-title">Новый вклад</h2>
+        <div class="form__grid">
+          <label class="field">
+            <span>Банк или название</span>
+            <input type="text" id="dep-name" placeholder="Например, Накопительный" autocomplete="off" required>
+          </label>
+          <label class="field">
+            <span>Сумма, ₽</span>
+            <input type="number" id="dep-amount" min="0.01" step="0.01" inputmode="decimal" required>
+          </label>
+          <label class="field">
+            <span>Ставка, % годовых</span>
+            <input type="number" id="dep-rate" min="0" step="0.01" inputmode="decimal" required>
+          </label>
+          <label class="field">
+            <span>Дата открытия</span>
+            <input type="date" id="dep-start" required>
+          </label>
+          <label class="field">
+            <span>Дата закрытия</span>
+            <input type="date" id="dep-end" required>
+          </label>
+          <label class="field field--check">
+            <input type="checkbox" id="dep-cap">
+            <span>Ежемесячная капитализация</span>
+          </label>
+        </div>
+        <p class="form-error" id="dep-error" hidden></p>
+        <div class="form__actions">
+          <button type="submit" class="btn btn-primary" id="dep-submit">Добавить вклад</button>
+          <button type="button" class="btn btn-ghost" id="dep-cancel" hidden>Отмена</button>
+        </div>
+      </form>
+
+      <div class="list" id="list-deposits"></div>
+    </section>
+
+    <!-- Валюта -->
+    <section class="panel" id="panel-lots" hidden>
+      <form class="form" id="form-lot" novalidate>
+        <h2 class="form__title">Новая покупка валюты</h2>
+        <div class="form__grid">
+          <label class="field">
+            <span>Валюта</span>
+            <select id="lot-currency"></select>
+          </label>
+          <label class="field">
+            <span>Количество</span>
+            <input type="number" id="lot-amount" min="0.01" step="0.01" inputmode="decimal" required>
+          </label>
+          <label class="field">
+            <span>Курс покупки, ₽</span>
+            <input type="number" id="lot-rate" min="0.0001" step="0.0001" inputmode="decimal" required>
+          </label>
+          <label class="field">
+            <span>Дата покупки</span>
+            <input type="date" id="lot-date" required>
+          </label>
+          <label class="field field--wide">
+            <span>Комментарий</span>
+            <input type="text" id="lot-note" placeholder="Например, обмен в банке" autocomplete="off">
+          </label>
+        </div>
+        <p class="form-error" id="lot-error" hidden></p>
+        <div class="form__actions">
+          <button type="submit" class="btn btn-primary" id="lot-submit">Добавить покупку</button>
+          <button type="button" class="btn btn-ghost" id="lot-cancel" hidden>Отмена</button>
+        </div>
+      </form>
+
+      <div class="list" id="list-lots"></div>
+    </section>
+
+    <!-- Курсы -->
+    <section class="panel" id="panel-rates" hidden>
+      <form class="form" id="form-rate" novalidate>
+        <h2 class="form__title">Текущий курс</h2>
+        <div class="form__grid">
+          <label class="field">
+            <span>Валюта</span>
+            <select id="rate-currency"></select>
+          </label>
+          <label class="field">
+            <span>Курс, ₽ за 1 единицу</span>
+            <input type="number" id="rate-value" min="0.0001" step="0.0001" inputmode="decimal" required>
+          </label>
+          <label class="field">
+            <span>Дата курса</span>
+            <input type="date" id="rate-date">
+          </label>
+        </div>
+        <p class="form-error" id="rate-error" hidden></p>
+        <div class="form__actions">
+          <button type="submit" class="btn btn-primary" id="rate-submit">Сохранить курс</button>
+        </div>
+      </form>
+
+      <div class="list" id="list-rates"></div>
+    </section>
+
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
